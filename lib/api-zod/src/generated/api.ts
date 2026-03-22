@@ -14,3 +14,48 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Fetch metadata for a given video URL
+ * @summary Get video info
+ */
+export const GetVideoInfoBody = zod.object({
+  url: zod.string().describe("The video URL to fetch info for"),
+});
+
+export const GetVideoInfoResponse = zod.object({
+  title: zod.string(),
+  thumbnail: zod.string().optional(),
+  duration: zod.number().optional(),
+  uploader: zod.string().optional(),
+  viewCount: zod.number().optional(),
+  formats: zod.array(
+    zod.object({
+      formatId: zod.string(),
+      quality: zod.string(),
+      ext: zod.string(),
+      resolution: zod.string().optional(),
+      filesize: zod.number().optional(),
+      vcodec: zod.string().optional(),
+      acodec: zod.string().optional(),
+      label: zod.string(),
+    }),
+  ),
+  url: zod.string(),
+});
+
+/**
+ * Download a video from a URL in the specified format and quality
+ * @summary Download video
+ */
+export const DownloadVideoBody = zod.object({
+  url: zod.string(),
+  formatId: zod.string().optional(),
+  format: zod.enum(["mp4", "mp3", "webm"]),
+});
+
+export const DownloadVideoResponse = zod.object({
+  downloadUrl: zod.string(),
+  filename: zod.string(),
+  message: zod.string().optional(),
+});

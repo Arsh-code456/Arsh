@@ -5,18 +5,28 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  DownloadRequest,
+  DownloadResponse,
+  ErrorResponse,
+  HealthStatus,
+  VideoInfo,
+  VideoInfoRequest,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +109,177 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Fetch metadata for a given video URL
+ * @summary Get video info
+ */
+export const getGetVideoInfoUrl = () => {
+  return `/api/video/info`;
+};
+
+export const getVideoInfo = async (
+  videoInfoRequest: VideoInfoRequest,
+  options?: RequestInit,
+): Promise<VideoInfo> => {
+  return customFetch<VideoInfo>(getGetVideoInfoUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(videoInfoRequest),
+  });
+};
+
+export const getGetVideoInfoMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getVideoInfo>>,
+    TError,
+    { data: BodyType<VideoInfoRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof getVideoInfo>>,
+  TError,
+  { data: BodyType<VideoInfoRequest> },
+  TContext
+> => {
+  const mutationKey = ["getVideoInfo"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof getVideoInfo>>,
+    { data: BodyType<VideoInfoRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return getVideoInfo(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GetVideoInfoMutationResult = NonNullable<
+  Awaited<ReturnType<typeof getVideoInfo>>
+>;
+export type GetVideoInfoMutationBody = BodyType<VideoInfoRequest>;
+export type GetVideoInfoMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get video info
+ */
+export const useGetVideoInfo = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getVideoInfo>>,
+    TError,
+    { data: BodyType<VideoInfoRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof getVideoInfo>>,
+  TError,
+  { data: BodyType<VideoInfoRequest> },
+  TContext
+> => {
+  return useMutation(getGetVideoInfoMutationOptions(options));
+};
+
+/**
+ * Download a video from a URL in the specified format and quality
+ * @summary Download video
+ */
+export const getDownloadVideoUrl = () => {
+  return `/api/video/download`;
+};
+
+export const downloadVideo = async (
+  downloadRequest: DownloadRequest,
+  options?: RequestInit,
+): Promise<DownloadResponse> => {
+  return customFetch<DownloadResponse>(getDownloadVideoUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(downloadRequest),
+  });
+};
+
+export const getDownloadVideoMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof downloadVideo>>,
+    TError,
+    { data: BodyType<DownloadRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof downloadVideo>>,
+  TError,
+  { data: BodyType<DownloadRequest> },
+  TContext
+> => {
+  const mutationKey = ["downloadVideo"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof downloadVideo>>,
+    { data: BodyType<DownloadRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return downloadVideo(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DownloadVideoMutationResult = NonNullable<
+  Awaited<ReturnType<typeof downloadVideo>>
+>;
+export type DownloadVideoMutationBody = BodyType<DownloadRequest>;
+export type DownloadVideoMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Download video
+ */
+export const useDownloadVideo = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof downloadVideo>>,
+    TError,
+    { data: BodyType<DownloadRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof downloadVideo>>,
+  TError,
+  { data: BodyType<DownloadRequest> },
+  TContext
+> => {
+  return useMutation(getDownloadVideoMutationOptions(options));
+};

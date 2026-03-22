@@ -8,3 +8,55 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface VideoInfoRequest {
+  /** The video URL to fetch info for */
+  url: string;
+}
+
+export interface VideoFormat {
+  formatId: string;
+  quality: string;
+  ext: string;
+  resolution?: string;
+  filesize?: number;
+  vcodec?: string;
+  acodec?: string;
+  label: string;
+}
+
+export interface VideoInfo {
+  title: string;
+  thumbnail?: string;
+  duration?: number;
+  uploader?: string;
+  viewCount?: number;
+  formats: VideoFormat[];
+  url: string;
+}
+
+export type DownloadRequestFormat =
+  (typeof DownloadRequestFormat)[keyof typeof DownloadRequestFormat];
+
+export const DownloadRequestFormat = {
+  mp4: "mp4",
+  mp3: "mp3",
+  webm: "webm",
+} as const;
+
+export interface DownloadRequest {
+  url: string;
+  formatId?: string;
+  format: DownloadRequestFormat;
+}
+
+export interface DownloadResponse {
+  downloadUrl: string;
+  filename: string;
+  message?: string;
+}
+
+export interface ErrorResponse {
+  error: string;
+  message: string;
+}

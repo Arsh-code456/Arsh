@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -10,6 +9,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: video
+    description: Video download operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,68 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /video/info:
+    post:
+      operationId: getVideoInfo
+      tags: [video]
+      summary: Get video info
+      description: Fetch metadata for a given video URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VideoInfoRequest"
+      responses:
+        "200":
+          description: Video info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoInfo"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /video/download:
+    post:
+      operationId: downloadVideo
+      tags: [video]
+      summary: Download video
+      description: Download a video from a URL in the specified format and quality
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DownloadRequest"
+      responses:
+        "200":
+          description: Download URL or progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DownloadResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +96,93 @@ components:
           type: string
       required:
         - status
-
+    VideoInfoRequest:
+      type: object
+      properties:
+        url:
+          type: string
+          description: The video URL to fetch info for
+      required:
+        - url
+    VideoFormat:
+      type: object
+      properties:
+        formatId:
+          type: string
+        quality:
+          type: string
+        ext:
+          type: string
+        resolution:
+          type: string
+        filesize:
+          type: number
+        vcodec:
+          type: string
+        acodec:
+          type: string
+        label:
+          type: string
+      required:
+        - formatId
+        - quality
+        - ext
+        - label
+    VideoInfo:
+      type: object
+      properties:
+        title:
+          type: string
+        thumbnail:
+          type: string
+        duration:
+          type: number
+        uploader:
+          type: string
+        viewCount:
+          type: number
+        formats:
+          type: array
+          items:
+            $ref: "#/components/schemas/VideoFormat"
+        url:
+          type: string
+      required:
+        - title
+        - formats
+        - url
+    DownloadRequest:
+      type: object
+      properties:
+        url:
+          type: string
+        formatId:
+          type: string
+        format:
+          type: string
+          enum: [mp4, mp3, webm]
+      required:
+        - url
+        - format
+    DownloadResponse:
+      type: object
+      properties:
+        downloadUrl:
+          type: string
+        filename:
+          type: string
+        message:
+          type: string
+      required:
+        - downloadUrl
+        - filename
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message

@@ -1,0 +1,13 @@
+packages:
+  "framer-motion": "For premium smooth animations and page transitions"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for safely merging Tailwind classes"
+
+images:
+  - path: "artifacts/video-downloader/public/images/bg-glow.png"
+    description: "Dark, premium abstract background with subtle deep purple, indigo, and blue glowing organic orbs against a pitch black background, very minimal, clean, and professional, suitable for a dark mode website hero section"
+    aspect_ratio: "16:9"
+
+notes:
+  - Using generated Orval hooks from @workspace/api-client-react
+  - Force dark mode styling for a premium feel
